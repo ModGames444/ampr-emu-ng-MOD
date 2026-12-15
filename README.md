@@ -1,3 +1,6 @@
+> **Fork de modgames44** — `v0.5.8`, basado en quer3q ampr-emu-ng **0.5.3** + LZ4 rápido
+> (`AMPR_LZ4_FAST=1`, feature `lz4_fast`). Compila con tu flujo habitual.
+
 # ampr-emu-ng
 
 A hard fork of [drakmor/ampr_emu](https://github.com/drakmor/ampr_emu), built to run PKG, zstd, LZ4 and plain games quickly and reliably.

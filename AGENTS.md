@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Notes for coding agents working on ampr-emu-ng (version 0.5.1, GPL-3.0-or-later).
+Notes for coding agents working on ampr-emu-ng (version 0.5.3, GPL-3.0-or-later).
 
 ## Project
 
@@ -34,7 +34,14 @@ behaves as upstream. The exception: an APR resolve of a loose file stats
 it in every mode (`live_loose_resolve` in `rt/index.rs`), so a file the
 index lists but the disk lacks resolves to ENOENT, not an id whose read
 fails (a zstd title on a read-only exFAT image aborted on that read; the
-image answered `access("/app0", W_OK)` with EPERM, not EROFS).
+image answered `access("/app0", W_OK)` with EPERM, not EROFS). And a
+read-only /app0 keeps indexed loose files as indexed, as retail does:
+unlink, rename and a writing open of one fail EROFS (an exclusive create
+EEXIST), and a resolve of one
+whose live size differs from the index answers ENOENT (`ro_refused`,
+`ro_open_refused`; a ShadowMount folder install answered EPERM yet took
+writes, and Unreal titles there deleted a file between its APR resolve
+and read, docs/writable-app0.md).
 
 ## Layout
 
@@ -340,7 +347,7 @@ CI (`.github/workflows/build.yml`) runs the same commands; a pushed `v*` tag cre
    stacks; v0.4.0 overflowed a save thread's), and when any function in
    the PRX has a frame of 16 KiB (0x4000) or more, a guard page's size
    (no stack probes). It also sums four chains
-   against 0x1000 each: the packed open (0x878 release, 0x878 debug), the
+   against 0x1000 each: the packed open (0x898 release, 0x898 debug), the
    packed POSIX read on the caller's thread (`READ_CHAIN`, 0x720 release,
    0x720 debug), and the save icon's packed read under the icon hook
    (`ICON_READ_CHAIN`, 0xb78 release, 0x7e8 debug), and the module loader

@@ -200,12 +200,6 @@ BUILD_KNOBS := AMPR_MEM_REPORT AMPR_INTERNAL_POOL_SIZE AMPR_DEBUG_POOL_SIZE \
 $(foreach k,$(BUILD_KNOBS),$(if $(filter 1,$(words $($(k)))),,\
   $(error $(k) must be one word, got '$($(k))'; pass each knob as its own argument)))
 
-# Cargo features for the ampr-sys staticlib: lz4_checked (default, bounds-guarded)
-# or lz4_fast (AMPR_LZ4_FAST=1), plus mem_report in the debug build. Built with
-# --no-default-features so exactly one LZ4 decode path is selected.
-comma := ,
-CARGO_FEATURES := $(if $(filter 1,$(AMPR_LZ4_FAST)),lz4_fast,lz4_checked)$(if $(filter 1,$(AMPR_MEM_REPORT)),$(comma)mem_report)
-
 include $(PS5_PAYLOAD_SDK)/toolchain/prospero.mk
 
 LLVM_BINDIR := $(shell $(PS5_PAYLOAD_SDK)/bin/prospero-llvm-config --bindir)
@@ -281,6 +275,12 @@ $(BUILD_CONFIG): FORCE
 ZSTD_CFLAGS := -O3 -fPIC -ffunction-sections -fdata-sections -DZSTD_LEGACY_SUPPORT=0 -DZSTD_TRACE=0
 
 RUST_SOURCES := $(wildcard crates/*/src/*.rs crates/*/src/*/*.rs crates/*/src/*/*/*.rs crates/*/Cargo.toml)
+
+# Cargo features for the ampr-sys staticlib: lz4_checked (default, bounds-guarded)
+# or lz4_fast (AMPR_LZ4_FAST=1), plus mem_report in the debug build. Built with
+# --no-default-features so exactly one LZ4 decode path is selected.
+comma := ,
+CARGO_FEATURES := $(if $(filter 1,$(AMPR_LZ4_FAST)),lz4_fast,lz4_checked)$(if $(filter 1,$(AMPR_MEM_REPORT)),$(comma)mem_report)
 
 $(RUST_STATICLIB): Cargo.toml Cargo.lock $(RUST_SOURCES) $(RUST_TARGET) $(BUILD_MAKEFILE) $(BUILD_CONFIG)
 	CC_x86_64_ps5_freebsd=$(PS5_PAYLOAD_SDK)/bin/prospero-clang AR_x86_64_ps5_freebsd=$(PS5_PAYLOAD_SDK)/bin/prospero-ar CRATE_CC_NO_DEFAULTS=1 CFLAGS_x86_64_ps5_freebsd="$(ZSTD_CFLAGS)" \
